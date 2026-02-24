@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Home - Ultimate CRM & Quotation</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #e0e5ec; 
+            padding: 20px; 
+            color: #333; 
+            font-size: 18px; 
+            transition: all 0.3s ease; 
+        }
+        
+        .layout-controls { text-align: center; margin-bottom: 20px; }
+        
+        .layout-btn { 
+            background: linear-gradient(135deg, #3949ab, #1a237e); 
+            color: white; 
+            border: none; 
+            padding: 10px 25px; 
+            border-radius: 30px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            box-shadow: 5px 5px 15px #a3b1c6, -5px -5px 15px #ffffff; 
+            transition: all 0.3s ease; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 10px; 
+        }
+        .layout-btn:active { transform: scale(0.95); }
+
+        .calculator { 
+            background: #e0e5ec; 
+            max-width: 650px; 
+            width: 100%; 
+            margin: auto; 
+            padding: 35px; 
+            border-radius: 20px; 
+            box-shadow: 15px 15px 30px #a3b1c6, -15px -15px 30px #ffffff; 
+            transition: max-width 0.5s ease; 
+            box-sizing: border-box;
+        }
+        .calculator.horizontal { max-width: 1300px; }
+        
+        .calc-wrapper { display: flex; flex-direction: column; gap: 30px; transition: all 0.5s ease; }
+        .calculator.horizontal .calc-wrapper { flex-direction: row; }
+        
+        .calc-inputs { flex: 1; transition: all 0.5s ease; }
+        .calc-results-container { flex: 1.1; display: flex; flex-direction: column; transition: all 0.5s ease; }
+        .calculator.horizontal .calc-results-container { position: sticky; top: 20px; height: fit-content; }
+
+        /* شريط الـ CRM */
+        .crm-bar { 
+            background: linear-gradient(135deg, #1a237e, #311b92); 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin-bottom: 25px; 
+            display: flex; 
+            gap: 15px; 
+            align-items: center; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15); 
+            flex-wrap: wrap; 
+        }
+        .crm-bar span { color: #ffd54f; font-weight: bold; font-size: 18px; }
+        .crm-bar select { flex: 1; min-width: 200px; padding: 8px; border-radius: 8px; border: none; font-size: 14px; }
+        .crm-bar button { background: #4caf50; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 14px;}
+        .crm-bar button:hover { background: #43a047; }
+        .crm-bar .del-btn { background: #e53935; }
+        .crm-bar .del-btn:hover { background: #c62828; }
+
+        .text-logo { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #d1d9e6; }
+        .text-logo h1 { font-size: 48px; color: #d81b60; margin: 0; font-weight: 900; text-shadow: 3px 3px 6px rgba(0,0,0,0.15), -2px -2px 5px rgba(255,255,255,0.8); }
+        .text-logo p { font-size: 20px; color: #555; margin: 5px 0 0 0; text-transform: uppercase; letter-spacing: 3px; font-weight: bold; }
+        
+        h3 { color: #d81b60; font-size: 22px; margin-top: 25px; margin-bottom: 15px; border-right: 4px solid #d81b60; padding-right: 10px; }
+        
+        .form-group { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; align-items: flex-end;}
+        .form-item { flex: 1; min-width: 180px; }
+        label { font-weight: bold; display: block; margin-bottom: 6px; font-size: 15px; color: #444; }
+        
+        input, select, textarea { 
+            width: 100%; 
+            padding: 10px; 
+            border: none; 
+            background-color: #e0e5ec; 
+            border-radius: 10px; 
+            box-sizing: border-box; 
+            font-size: 16px; 
+            font-weight: bold; 
+            color: #333; 
+            box-shadow: inset 5px 5px 10px #a3b1c6, inset -5px -5px 10px #ffffff; 
+            transition: all 0.3s ease; 
+            font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; box-shadow: inset 8px 8px 15px #a3b1c6, inset -8px -8px 15px #ffffff; }
+        input:disabled { background-color: #d1d9e6; color: #999; box-shadow: none; cursor: not-allowed; }
+        
+        .input-group { display: flex; gap: 5px; }
+        .input-group select { width: 45%; }
+        .input-group input { width: 55%; }
+        
+        .purchase-type-toggle { display: flex; background: #d1d9e6; border-radius: 12px; padding: 5px; margin-bottom: 20px; box-shadow: inset 3px 3px 8px rgba(0,0,0,0.1); }
+        .pt-btn { flex: 1; text-align: center; padding: 12px; cursor: pointer; border-radius: 8px; font-weight: bold; transition: all 0.3s; color: #555; }
+        .pt-btn.active { background: #d81b60; color: white; box-shadow: 3px 3px 8px rgba(0,0,0,0.2); }
+
+        .special-box { background-color: #f1f4f9; padding: 15px; border-radius: 15px; border: 1px dashed #a3b1c6; }
+        
+        /* تصميم صندوق أدوات الإقناع (Sales Boost) */
+        .boost-box { background: linear-gradient(135deg, #e3f2fd, #bbdefb); border: 2px solid #64b5f6; }
+        .boost-title { color: #0d47a1; font-size: 20px; display: flex; align-items: center; gap: 10px; margin-top: 0; margin-bottom: 15px; border-bottom: 1px solid #90caf9; padding-bottom: 10px;}
+        .boost-btn { background: #1976d2; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.2s; font-size: 15px; margin-top: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);}
+        .boost-btn:hover { background: #1565c0; }
+        .boost-result { background: white; padding: 15px; border-radius: 10px; margin-top: 20px; border: 2px solid #1976d2; display: none; }
+
+        .cash-box { background-color: #e8f5e9; padding: 15px; border-radius: 15px; border: 2px solid #4caf50; display: none; }
+        .sales-script-box { background-color: #fffde7; border-right: 5px solid #fbc02d; padding: 15px; margin-top: 20px; border-radius: 10px; font-size: 16px; line-height: 1.6; color: #333; display: none; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .btn { flex: 1; min-width: 140px; padding: 12px 10px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; color: white; transition: all 0.2s ease; text-align: center; }
+        .btn:active { transform: scale(0.97); }
+        .whatsapp-btn { background-color: #25D366; }
+        .copy-btn { background-color: #4a90e2; }
+        .reset-btn { background-color: #546e7a; }
+        .pdf-btn { background-color: #d32f2f; }
+
+        .result { padding: 25px; background-color: #e0e5ec; border-radius: 15px; box-shadow: inset 5px 5px 15px #a3b1c6, inset -5px -5px 15px #ffffff; height: 100%; display: flex; flex-direction: column; }
+        .result-row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; border-bottom: 1px solid #d1d9e6; padding-bottom: 8px; }
+        .result-row:last-child { border-bottom: none; }
+        .result-label { font-size: 16px; font-weight: bold; color: #555; }
+        .result-val { font-size: 20px; font-weight: 900; color: #333; }
+        .highlight { color: #d81b60; font-size: 26px; }
+        .total-highlight { color: #1b5e20; font-size: 24px; }
+        .cash-highlight { color: #2e7d32; font-size: 28px; font-weight: 900; }
+        
+        .delivery-box { background-color: #e8f5e9; padding: 15px; border-radius: 12px; border: 2px solid #2e7d32; margin-top: 20px; display: none; text-align: center; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.05); }
+
+        .roi-box { background: linear-gradient(135deg, #ffb300, #ff8f00); padding: 15px; border-radius: 12px; margin-top: 20px; color: white; display: none; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .roi-box h4 { margin: 0 0 10px 0; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 5px; font-size: 18px; }
+        .roi-row { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 5px; }
+        .roi-val { font-weight: bold; font-size: 18px; }
+
+        .cashflow-container { margin-top: 25px; padding-top: 15px; border-top: 2px dashed #d1d9e6; display: none; }
+        .cashflow-title { font-size: 18px; color: #3949ab; font-weight: bold; margin-bottom: 15px; }
+        
+        /* تصميم قسم نسبة الاستلام المضاف حديثاً */
+        .delivery-cashflow-info {
+            background: #f1f8e9;
+            border-right: 4px solid #7cb342;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            color: #33691e;
+            font-weight: bold;
+            font-size: 15px;
+            display: none;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+        }
+        .delivery-cashflow-info .highlight-pct {
+            font-size: 20px;
+            color: #d81b60;
+            font-weight: 900;
+        }
+        .delivery-cashflow-info .highlight-amt {
+            font-size: 14px;
+            color: #555;
+        }
+
+        .cards-wrapper { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 15px; scrollbar-width: thin; }
+        .cards-wrapper::-webkit-scrollbar { height: 8px; }
+        .cards-wrapper::-webkit-scrollbar-thumb { background-color: #a3b1c6; border-radius: 4px; }
+        .year-card { min-width: 100px; background: #e0e5ec; padding: 15px 10px; border-radius: 12px; box-shadow: 5px 5px 10px #a3b1c6, -5px -5px 10px #ffffff; text-align: center; border-top: 4px solid #d81b60; flex-shrink: 0; }
+        .year-card-title { font-size: 14px; color: #555; font-weight: bold; margin-bottom: 5px; }
+        .year-card-percent { font-size: 24px; font-weight: 900; color: #d81b60; }
+        .year-card-cum { font-size: 12px; color: #777; margin-top: 5px; }
+
+        .summary-schedule-box { margin-top: 20px; background: white; border: 1px solid #d1d9e6; border-radius: 10px; padding: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .summary-item { padding: 10px 0; border-bottom: 1px dashed #eee; display: flex; flex-direction: column; }
+        .summary-item:last-child { border-bottom: none; }
+        .sum-title { font-weight: bold; color: #1a237e; font-size: 16px; margin-bottom: 5px; }
+        .sum-desc { color: #555; font-size: 15px; }
+        .sum-highlight { color: #d81b60; font-weight: bold; }
+        
+        .custom-pay-row { display: flex; gap: 10px; margin-bottom: 10px; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #e0e0e0; align-items: center; }
+        .custom-pay-row input { box-shadow: none; border: 1px solid #ccc; background: #fafafa; padding: 8px; font-size: 14px; }
+        .custom-pay-row input:focus { border-color: #d81b60; }
+
+        .schedule-btn { background-color: #8e24aa; width: 100%; margin-top: 15px; }
+        .schedule-container { max-height: 300px; overflow-y: auto; margin-top: 15px; display: none; border: 1px solid #d1d9e6; border-radius: 8px; background: white; }
+        .schedule-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .schedule-table th, .schedule-table td { border: 1px solid #e0e0e0; padding: 8px; text-align: center; }
+        .schedule-table th { background-color: #3949ab; color: white; position: sticky; top: 0; z-index: 1;}
+        .schedule-table tr:nth-child(even) { background-color: #f9f9f9; }
+        .pay-type-extra { color: #d81b60; font-weight: bold; }
+
+        /* ========================================================
+           تنسيق توقيع الملكية الفكرية UI (أسفل الشاشة) 
+           ======================================================== */
+        .copyright-footer { 
+            text-align: center; 
+            margin-top: 50px; 
+            padding: 20px; 
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px dashed #a3b1c6;
+            border-radius: 12px;
+            font-size: 14px; 
+            color: #666; 
+            direction: ltr; 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            letter-spacing: 0.5px;
+            box-shadow: inset 2px 2px 5px rgba(255,255,255,0.7), 2px 2px 5px rgba(0,0,0,0.05);
+        }
+        .copyright-footer strong { color: #1a237e; font-size: 15px; }
+
+        #printQuotation { display: none; }
+
+        /* ========================================================
+           تنسيق الطباعة (Print Media) 
+           ======================================================== */
+        @media print {
+            body { background-color: white; padding: 0; margin: 0; font-size: 14px; }
+            body * { visibility: hidden; }
+            #printQuotation, #printQuotation * { visibility: visible; }
+            #printQuotation { display: block; position: absolute; left: 0; top: 0; width: 100%; padding: 30px; box-sizing: border-box; }
+            
+            .print-header { text-align: center; border-bottom: 3px solid #1a237e; padding-bottom: 15px; margin-bottom: 20px; }
+            .print-header h1 { color: #d81b60; margin: 0; font-size: 36px; }
+            .print-header p { color: #555; margin: 5px 0; font-size: 18px; }
+            
+            .print-section { margin-bottom: 20px; border: 1px solid #eee; padding: 15px; border-radius: 8px; }
+            .print-section-title { background-color: #1a237e; color: white; padding: 8px 15px; font-weight: bold; font-size: 16px; border-radius: 5px; margin-bottom: 15px; -webkit-print-color-adjust: exact; }
+            .print-row { display: flex; justify-content: space-between; border-bottom: 1px dashed #ccc; padding: 8px 0; }
+            .print-val { font-weight: bold; }
+            
+            .print-summary-item { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+            .print-summary-title { font-weight: bold; color: #1a237e; font-size: 16px; }
+            
+            .print-footer { margin-top: 40px; text-align: center; border-top: 1px solid #ccc; padding-top: 15px; font-size: 13px; color: #555; line-height: 1.8; }
+            .features-print { background: #fdfdfd; padding: 10px; border-radius: 5px; border: 1px solid #ddd; margin-top: 10px; color: #333; font-style: italic;}
+            .boost-result { display: none !important; } 
+            
+            /* توقيع الملكية الفكرية PDF */
+            .print-copyright { 
+                direction: ltr; 
+                font-family: Arial, sans-serif; 
+                font-size: 12px; 
+                color: #555; 
+                margin-top: 40px; 
+                padding-top: 15px;
+                border-top: 1px dashed #ccc;
+                font-weight: normal;
+            }
+            .print-copyright strong {
+                color: #000;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .calculator.horizontal .calc-wrapper { flex-direction: column; }
+            .calculator.horizontal { max-width: 650px; }
+            .layout-controls { display: none; } 
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout-controls">
+    <button class="layout-btn" id="layoutToggleBtn" onclick="toggleLayout()">🖥️ تبديل للعرض الجانبي (للشاشات الكبيرة)</button>
+</div>
+
+<!-- واجهة الطباعة الرسمية -->
+<div id="printQuotation">
+    <div class="print-header">
+        <h1>Elite Home</h1>
+        <p>Official Real Estate Quotation | عرض سعر رسمي</p>
+        <p>التاريخ: <span id="printDate"></span></p>
+    </div>
+    
+    <div class="print-section">
+        <div class="print-section-title">بيانات العميل والمشروع</div>
+        <div class="print-row"><span>اسم العميل:</span> <span class="print-val" id="pClient">---</span></div>
+        <div class="print-row"><span>المشروع / المرحلة:</span> <span class="print-val" id="pProject">---</span></div>
+        <div class="print-row"><span>كود الوحدة:</span> <span class="print-val" id="pUnit">---</span></div>
+        <div class="print-row"><span>المساحة الأساسية:</span> <span class="print-val"><span id="pArea">---</span> متر مربع</span></div>
+        <div class="print-row"><span>الدور:</span> <span class="print-val" id="pFloor">---</span></div>
+        <div class="print-row" id="pExtraSpaceRow" style="display:none;">
+            <span id="pExtraSpaceLabel">مساحة إضافية:</span> 
+            <span class="print-val"><span id="pExtraSpaceValue">0</span> متر مربع</span>
+        </div>
+        <div id="pFeaturesRow" style="display:none;">
+            <div style="font-weight: bold; margin-top: 10px; color: #555;">مميزات وتفاصيل الوحدة:</div>
+            <div class="features-print" id="pFeatures">---</div>
+        </div>
+    </div>
+    
+    <div class="print-section" id="printInstallmentSection">
+        <div class="print-section-title">الخطة المالية المجدولة (Payment Plan)</div>
+        <div class="print-row" style="font-size: 16px;"><span>إجمالي قيمة الوحدة الأساسية والإضافات:</span> <span class="print-val" id="pTotal">0</span></div>
+        <div id="pSummaryContainer" style="margin-top: 20px;"></div>
+    </div>
+
+    <div class="print-section" id="printCashSection" style="display: none;">
+        <div class="print-section-title">عرض الدفع النقدي (Cash Offer)</div>
+        <div class="print-row"><span>السعر الأساسي قبل الخصم:</span> <span class="print-val" style="text-decoration: line-through;" id="pCashBefore">0</span></div>
+        <div class="print-row"><span>قيمة خصم الكاش الممنوح:</span> <span class="print-val" style="color: #d32f2f;" id="pCashDiscount">0</span></div>
+        <div class="print-row" style="font-size: 20px; background: #e8f5e9; padding: 10px; margin-top: 10px; -webkit-print-color-adjust: exact;">
+            <span>الصافي المطلوب سداده:</span> <span class="print-val" id="pCashFinal">0</span>
+        </div>
+    </div>
+
+    <div class="print-footer">
+        تم إعداد هذا العرض بواسطة مستشار المبيعات: <strong id="pSalesName">---</strong><br>
+        * هذا العرض المالي ساري لمدة 48 ساعة ويخضع لموافقة إدارة المبيعات وتوافر الوحدة.
+        
+        <!-- ==========================================================
+             توقيع الملكية الفكرية في الطباعة PDF
+             ========================================================== -->
+        <div class="print-copyright">
+            Designed and Conceptualized by <strong>Mahmoud Hanafy</strong><br>
+            &copy; 2026 &ndash; All Rights Reserved
+        </div>
+    </div>
+</div>
+
+<div class="calculator" id="mainCalculator">
+    <div class="text-logo">
+        <h1>Elite Home</h1>
+        <p>Sales CRM & Finance Tracker</p>
+    </div>
+
+    <div class="crm-bar">
+        <span>💾 الـ CRM:</span>
+        <select id="savedDeals" onchange="loadDeal()">
+            <option value="">-- تحميل بيعة محفوظة --</option>
+        </select>
+        <button onclick="saveDeal()">📥 حفظ البيعة</button>
+        <button class="del-btn" onclick="deleteDeal()">🗑️ حذف</button>
+    </div>
+    
+    <div class="calc-wrapper" oninput="calculatePlan()">
+        <div class="calc-inputs">
+            
+            <div class="form-group" style="background: #e3f2fd; padding: 15px; border-radius: 10px; border-right: 4px solid #1e88e5;">
+                <div class="form-item"><label>المشروع / المرحلة:</label><input type="text" id="projectName" placeholder="مثال: كمبوند زايد - م1" style="background: white;"></div>
+                <div class="form-item"><label>كود الوحدة (Unit):</label><input type="text" id="unitCode" placeholder="مثال: A-120" style="background: white;"></div>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-item"><label>اسم العميل:</label><input type="text" id="clientName" placeholder="أستاذ/ة أحمد"></div>
+                <div class="form-item"><label>مستشار المبيعات:</label><input type="text" id="salesName" placeholder="اسم حضرتك"></div>
+            </div>
+
+            <h3>1. بيانات وتفاصيل الوحدة</h3>
+            <div class="form-group">
+                <div class="form-item"><label>المساحة (متر):</label><input type="number" id="area" placeholder="150"></div>
+                <div class="form-item"><label>سعر المتر:</label><input type="number" id="meterPrice" placeholder="30000"></div>
+                <div class="form-item"><label>الإجمالي: *</label><input type="number" id="basePrice" placeholder="الإجمالي التلقائي"></div>
+            </div>
+            <div class="form-group">
+                <div class="form-item">
+                    <label>الدور:</label>
+                    <select id="floorLevel" onchange="toggleFloorDetails()">
+                        <option value="متكرر">دور متكرر</option>
+                        <option value="أرضي">دور أرضي</option>
+                        <option value="روف">أخير / روف</option>
+                    </select>
+                </div>
+                <div class="form-item" id="floorExtraDiv" style="display: none;">
+                    <label id="floorExtraLabel">مساحة إضافية (متر):</label>
+                    <input type="number" id="floorExtraValue" value="0">
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-item">
+                    <label>تفاصيل ومميزات إضافية للوحدة (تظهر للعميل):</label>
+                    <textarea id="unitFeatures" rows="2" placeholder="مثال: 3 غرف نوم، بحري بالكامل، فيو على اللاند سكيب والممشى السياحي..."></textarea>
+                </div>
+            </div>
+
+            <h3>2. الإضافات والخصومات (على الإجمالي)</h3>
+            <div class="form-group">
+                <div class="form-item"><label>جراج ومخزن:</label><input type="number" id="garageStorage" value="0"></div>
+                <div class="form-item">
+                    <label>وديعة صيانة:</label>
+                    <div class="input-group">
+                        <select id="maintenanceType" onchange="calculatePlan()"><option value="percent">نسبة (%)</option><option value="fixed">مبلغ</option></select>
+                        <input type="number" id="maintenanceValue" value="0">
+                    </div>
+                </div>
+                <div class="form-item"><label style="color: #d32f2f;">خصم إضافي:</label><input type="number" id="discount" value="0"></div>
+            </div>
+
+            <h3>3. نظام الشراء المالي</h3>
+            <div class="purchase-type-toggle">
+                <div class="pt-btn active" id="btnInstallment" onclick="setPurchaseType('installment')">💳 خطة تقسيط مجدولة</div>
+                <div class="pt-btn" id="btnCash" onclick="setPurchaseType('cash')">💰 دفع نقدي (كاش)</div>
+            </div>
+
+            <div class="cash-box" id="cashSettingsBox">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <div class="form-item"><label style="color: #2e7d32;">طريقة الخصم:</label><select id="cashDiscountType" onchange="calculatePlan()"><option value="percent">نسبة مئوية (%)</option><option value="meter">خصم من سعر المتر</option><option value="fixed">خصم مبلغ ثابت</option></select></div>
+                    <div class="form-item"><label style="color: #2e7d32;">القيمة:</label><input type="number" id="cashDiscountValue" value="0"></div>
+                </div>
+            </div>
+
+            <div id="installmentSettingsBox">
+                <div class="form-group">
+                    <div class="form-item"><label>مقدم التعاقد: *</label><div class="input-group"><select id="dpType"><option value="percent">نسبة (%)</option><option value="amount">مبلغ</option></select><input type="number" id="dpValue" value="20"></div></div>
+                    <div class="form-item"><label>إجمالي فترة التقسيط: *</label><div class="input-group"><select id="periodType" onchange="calculatePlan()"><option value="years">سنوات</option><option value="months">شهور</option></select><input type="number" id="periodValue" value="5"></div></div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-item"><label>دورية القسط الأساسي:</label><select id="frequency"><option value="1">شهري</option><option value="3">ربع سنوي</option><option value="6">نصف سنوي</option><option value="12">سنوي</option></select></div>
+                    <div class="form-item"><label style="color: #3949ab;">تاريخ أول قسط:</label><input type="date" id="instStartDate" onchange="calculatePlan()"></div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="form-item"><label>موعد الاستلام:</label><div class="input-group"><select id="deliveryType" onchange="toggleDelivery()"><option value="years">بعد (سنوات)</option><option value="months">بعد (شهور)</option><option value="immediate">استلام فوري ⚡</option></select><input type="number" id="deliveryValue" value="3"></div></div>
+                </div>
+
+                <div class="special-box" style="background-color: #fce4ec; border-color: #f48fb1; margin-top: 15px;">
+                    <h3 style="color: #c2185b;">دفعات خاصة حرة (اكتب اسم الدفعة بنفسك) 🎁</h3>
+                    
+                    <div class="custom-pay-row">
+                        <input type="text" id="custPay1Name" placeholder="وصف الدفعة (مثال: استكمال مقدم)" style="flex: 1.2;">
+                        <input type="number" id="custPay1Val" placeholder="المبلغ" style="flex: 1;">
+                        <input type="date" id="custPay1Date" style="flex: 1;" onchange="calculatePlan()">
+                    </div>
+                    <div class="custom-pay-row">
+                        <input type="text" id="custPay2Name" placeholder="وصف الدفعة (مثال: دفعة استلام)" style="flex: 1.2;">
+                        <input type="number" id="custPay2Val" placeholder="المبلغ" style="flex: 1;">
+                        <input type="date" id="custPay2Date" style="flex: 1;" onchange="calculatePlan()">
+                    </div>
+                    <div class="custom-pay-row">
+                        <input type="text" id="custPay3Name" placeholder="دفعة مخصصة أخرى..." style="flex: 1.2;">
+                        <input type="number" id="custPay3Val" placeholder="المبلغ" style="flex: 1;">
+                        <input type="date" id="custPay3Date" style="flex: 1;" onchange="calculatePlan()">
+                    </div>
+                    <div class="custom-pay-row" style="margin-bottom:0;">
+                        <input type="text" id="custPay4Name" placeholder="دفعة مخصصة أخرى..." style="flex: 1.2;">
+                        <input type="number" id="custPay4Val" placeholder="المبلغ" style="flex: 1;">
+                        <input type="date" id="custPay4Date" style="flex: 1;" onchange="calculatePlan()">
+                    </div>
+                </div>
+
+                <div class="special-box" style="margin-top: 15px;">
+                    <h3>الدفعات الدورية المنتظمة (هندسة عكسية) 💡</h3>
+                    <div class="form-group" style="margin-bottom: 5px;"><select id="calcMode" onchange="toggleCalcMode()"><option value="normal">طبيعي: حساب القسط الباقي</option><option value="reverse">عكسي: حدد القسط وأنا أحسب الدفعة</option></select></div>
+                    <div class="form-group">
+                        <div class="form-item" id="normalInputDiv"><label>قيمة الدفعة الواحدة:</label><input type="number" id="extraPayValue" value="0"></div>
+                        <div class="form-item" id="reverseInputDiv" style="display: none;"><label style="color: #d81b60;">القسط اللي العميل يقدر يدفعه:</label><input type="number" id="targetInstallment" placeholder="30000"></div>
+                        <div class="form-item"><label>تُدفع كل؟:</label><select id="extraPayFreq"><option value="12">سنوياً</option><option value="6">نصف سنوياً</option></select></div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <div class="form-item" style="border-right: 3px solid #d81b60; padding-right: 10px;"><label style="color: #d81b60;">تاريخ أول دفعة دورية:</label><input type="date" id="extraStartDate" onchange="calculatePlan()"></div>
+                    </div>
+                </div>
+
+                <!-- 🚀 قسم أدوات الإقناع السريعة (Sales Boost) -->
+                <div class="special-box boost-box" style="margin-top: 15px;">
+                    <h3 class="boost-title">🚀 أدوات إقناع سريعة (Sales Boost)</h3>
+                    
+                    <div class="form-group">
+                        <div class="form-item">
+                            <label style="color: #0d47a1;">دخل العميل الشهري (لاقتراح قسط آمن):</label>
+                            <input type="number" id="clientIncome" placeholder="مثال: 50000" onkeyup="suggestIncomePlan()">
+                        </div>
+                    </div>
+                    <div id="incomeSuggestion" style="display:none; color: #2e7d32; font-weight: bold; margin-bottom: 15px; font-size: 15px; background: #e8f5e9; padding: 10px; border-radius: 8px;"></div>
+
+                    <button class="boost-btn" onclick="generateAutoScenarios()">✨ عرض سيناريوهات بديلة تلقائية (20% و 40%)</button>
+                    
+                    <label style="margin-top: 15px; color: #0d47a1; font-weight: bold; display: block;">⚖️ مقارنة خطتي دفع (A / B):</label>
+                    <div class="form-group" style="margin-bottom: 5px;">
+                        <div class="form-item"><label>مقدم خيار A (%):</label><input type="number" id="planA_dp" value="25"></div>
+                        <div class="form-item"><label>مقدم خيار B (%):</label><input type="number" id="planB_dp" value="35"></div>
+                    </div>
+                    <button class="boost-btn" style="background-color: #0288d1; margin-top: 0;" onclick="comparePlans()">مقارنة الخيارين الآن</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="calc-results-container">
+            <div class="result" id="resultBox">
+                <div id="installmentResultsDisplay">
+                    <div class="result-row"><span class="result-label">الإجمالي النهائي:</span><span class="result-val total-highlight" id="resTotal">0</span></div>
+                    
+                    <div class="delivery-box" id="deliveryBox">
+                        <p id="deliveryTextMsg" style="margin: 0; font-size: 18px; color: #1b5e20; font-weight: bold;"></p>
+                    </div>
+
+                    <div class="roi-box" id="roiBox">
+                        <h4>📈 التحليل الاستثماري عند الاستلام</h4>
+                        <div class="roi-row"><span>القيمة السوقية المتوقعة للوحدة:</span><span class="roi-val" id="roiFutureValue">0</span></div>
+                        <div class="roi-row"><span>مكسب العميل (الربح):</span><span class="roi-val" id="roiProfit" style="color: #ffd54f;">0</span></div>
+                        <div class="roi-row" style="margin-top: 10px; border-top: 1px dashed rgba(255,255,255,0.3); padding-top: 10px;">
+                            <span>العائد على المدفوع (ROI):</span><span class="roi-val" id="roiPercentage" style="font-size: 24px;">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-schedule-box" id="summaryScheduleBox"></div>
+                    <div class="sales-script-box" id="salesScriptBox"></div>
+                    <div class="boost-result" id="boostResultsBox"></div>
+
+                    <div class="cashflow-container" id="cashflowBox">
+                        <div class="cashflow-title">📊 التوزيع السنوي (Cash Flow):</div>
+                        
+                        <!-- إضافة صندوق معلومات نسبة السداد حتى الاستلام -->
+                        <div id="deliveryCashflowInfo" class="delivery-cashflow-info"></div>
+                        
+                        <div class="cards-wrapper" id="yearlyCards"></div>
+                    </div>
+                    
+                    <button class="btn schedule-btn" onclick="toggleSchedule()">📅 عرض جدول الأقساط التفصيلي الكامل</button>
+                    <div class="schedule-container" id="scheduleBox">
+                        <table class="schedule-table">
+                            <thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ (جنيه)</th></tr></thead>
+                            <tbody id="scheduleBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="cashResultsDisplay" style="display: none;">
+                    <div class="result-row"><span class="result-label">قبل الخصم:</span><span class="result-val" id="resCashTotalBefore" style="text-decoration: line-through;">0</span></div>
+                    <div class="result-row" style="background: #ffebee; padding: 10px; border-radius: 8px;"><span class="result-label" style="color: #d32f2f;">التوفير:</span><span class="result-val" id="resCashSaved" style="color: #d32f2f;">0</span></div>
+                    <div class="result-row" style="background: #e8f5e9; padding: 15px; border-radius: 10px; margin-top: 15px;"><span class="result-label" style="color: #2e7d32;">الإجمالي كاش:</span><span class="result-val cash-highlight" id="resCashFinalPrice">0</span></div>
+                </div>
+                
+                <div style="flex-grow: 1;"></div> 
+
+                <div class="btn-group">
+                    <button class="btn whatsapp-btn" onclick="sendToWhatsApp()">📲 واتساب</button>
+                    <button class="btn pdf-btn" onclick="generatePDF()">📄 طباعة عرض السعر (PDF)</button>
+                    <button class="btn copy-btn" id="copyBtn" onclick="copyToClipboard()">📋 نسخ</button>
+                    <button class="btn reset-btn" onclick="resetCalculator()">🔄 تصفير</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ==========================================================
+         توقيع الملكية الفكرية في واجهة البرنامج (UI Footer) 
+         ========================================================== -->
+    <div class="copyright-footer">
+        Designed and Conceptualized by <strong>Mahmoud Hanafy</strong><br>
+        &copy; 2026 &ndash; All Rights Reserved
+    </div>
+
+</div>
+
+<script>
+    let textMessageReady = ""; 
+    let isHorizontal = false;
+    let currentPurchaseMode = 'installment'; 
+    let scheduleDataFull = []; 
+    
+    window.currentTotalBeforeCash = 0;
+    window.currentTotalMonths = 0;
+
+    window.onload = function() {
+        let today = new Date();
+        document.getElementById('printDate').innerText = formatDate(today);
+        
+        let dDate = function(mAdd) { let d=new Date(); d.setMonth(d.getMonth()+mAdd); return d.toISOString().split('T')[0]; };
+        
+        document.getElementById('instStartDate').value = dDate(1);
+        document.getElementById('extraStartDate').value = dDate(12);
+        
+        document.getElementById('custPay1Date').value = "";
+        document.getElementById('custPay2Date').value = "";
+        document.getElementById('custPay3Date').value = "";
+        document.getElementById('custPay4Date').value = "";
+        
+        updateSavedDealsDropdown();
+        calculatePlan();
+    };
+
+    function toggleLayout() {
+        let calcDiv = document.getElementById('mainCalculator');
+        let btn = document.getElementById('layoutToggleBtn');
+        isHorizontal = !isHorizontal;
+        if (isHorizontal) {
+            calcDiv.classList.add('horizontal');
+            btn.innerHTML = "📱 العودة للعرض الطولي (للموبايل)";
+        } else {
+            calcDiv.classList.remove('horizontal');
+            btn.innerHTML = "🖥️ تبديل للعرض الجانبي (للشاشات الكبيرة)";
+        }
+    }
+
+    function toggleFloorDetails() {
+        let floor = document.getElementById('floorLevel').value;
+        let div = document.getElementById('floorExtraDiv');
+        let label = document.getElementById('floorExtraLabel');
+        if(floor === 'أرضي') { div.style.display = 'block'; label.innerText = 'مساحة الحديقة (متر):'; }
+        else if(floor === 'روف') { div.style.display = 'block'; label.innerText = 'مساحة التراس (متر):'; }
+        else { div.style.display = 'none'; document.getElementById('floorExtraValue').value = "0"; }
+        calculatePlan();
+    }
+
+    function resetCalculator() {
+        document.querySelectorAll('input[type="number"], input[type="text"], textarea').forEach(input => input.value = '');
+        document.getElementById('dpValue').value = "10";
+        document.getElementById('periodValue').value = "6";
+        document.getElementById('deliveryValue').value = "3";
+        document.getElementById('maintenanceValue').value = "8";
+        
+        document.getElementById('planA_dp').value = "25";
+        document.getElementById('planB_dp').value = "35";
+        
+        for(let i=1; i<=4; i++){
+            document.getElementById('custPay'+i+'Name').value = "";
+            document.getElementById('custPay'+i+'Val').value = "";
+            document.getElementById('custPay'+i+'Date').value = "";
+        }
+
+        document.getElementById('boostResultsBox').style.display = 'none';
+        document.getElementById('incomeSuggestion').style.display = 'none';
+
+        window.onload();
+        toggleFloorDetails();
+        setPurchaseType('installment');
+    }
+
+    function setPurchaseType(type) {
+        currentPurchaseMode = type;
+        document.getElementById('btnInstallment').classList.remove('active');
+        document.getElementById('btnCash').classList.remove('active');
+        if (type === 'cash') {
+            document.getElementById('btnCash').classList.add('active');
+            document.getElementById('cashSettingsBox').style.display = 'block';
+            document.getElementById('installmentSettingsBox').style.display = 'none';
+            document.getElementById('cashResultsDisplay').style.display = 'block';
+            document.getElementById('installmentResultsDisplay').style.display = 'none';
+            document.querySelector('.boost-box').style.display = 'none';
+        } else {
+            document.getElementById('btnInstallment').classList.add('active');
+            document.getElementById('cashSettingsBox').style.display = 'none';
+            document.getElementById('installmentSettingsBox').style.display = 'block';
+            document.getElementById('cashResultsDisplay').style.display = 'none';
+            document.getElementById('installmentResultsDisplay').style.display = 'block';
+            document.querySelector('.boost-box').style.display = 'block';
+        }
+        calculatePlan();
+    }
+
+    function toggleDelivery() {
+        document.getElementById('deliveryValue').disabled = (document.getElementById('deliveryType').value === 'immediate');
+        calculatePlan();
+    }
+
+    function toggleCalcMode() {
+        let mode = document.getElementById('calcMode').value;
+        document.getElementById('normalInputDiv').style.display = mode === 'normal' ? 'block' : 'none';
+        document.getElementById('reverseInputDiv').style.display = mode === 'reverse' ? 'block' : 'none';
+        calculatePlan();
+    }
+
+    function toggleSchedule() {
+        let box = document.getElementById('scheduleBox');
+        box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
+    }
+
+    function addMonthsToDate(dateStr, monthsToAdd) {
+        let d = new Date(dateStr);
+        if (isNaN(d.getTime())) d = new Date(); 
+        d.setMonth(d.getMonth() + monthsToAdd);
+        return d;
+    }
+
+    function formatDate(date) { 
+        if(isNaN(date.getTime())) return "---";
+        return `${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()}`; 
+    }
+
+    // --- CRM Logic ---
+    function saveDeal() {
+        let cName = document.getElementById('clientName').value.trim();
+        if(!cName) { alert("برجاء إدخال اسم العميل أولاً لحفظ البيعة!"); return; }
+        
+        let dealData = {};
+        document.querySelectorAll('input, select, textarea').forEach(el => {
+            if(el.id) dealData[el.id] = el.value;
+        });
+
+        let savedDeals = JSON.parse(localStorage.getItem('elite_crm_deals') || '{}');
+        let dateKey = new Date().toLocaleDateString('ar-EG') + " " + new Date().toLocaleTimeString('en-US', {hour: '2-digit', minute:'2-digit'});
+        let saveKey = `${cName} - ${dateKey}`;
+        
+        savedDeals[saveKey] = dealData;
+        localStorage.setItem('elite_crm_deals', JSON.stringify(savedDeals));
+        alert("✅ تم حفظ بيعة العميل بنجاح في الـ CRM!");
+        updateSavedDealsDropdown();
+    }
+
+    function loadDeal() {
+        let key = document.getElementById('savedDeals').value;
+        if(!key) return;
+        let savedDeals = JSON.parse(localStorage.getItem('elite_crm_deals') || '{}');
+        let data = savedDeals[key];
+        if(data) {
+            Object.keys(data).forEach(id => {
+                let el = document.getElementById(id);
+                if(el) el.value = data[id];
+            });
+            toggleFloorDetails();
+            setPurchaseType(currentPurchaseMode); 
+            calculatePlan();
+            alert("📥 تم استرجاع بيانات العميل بنجاح!");
+        }
+    }
+
+    function deleteDeal() {
+        let key = document.getElementById('savedDeals').value;
+        if(!key) { alert("برجاء اختيار بيعة لحذفها!"); return; }
+        if(confirm("هل أنت متأكد من حذف هذه البيعة؟")) {
+            let savedDeals = JSON.parse(localStorage.getItem('elite_crm_deals') || '{}');
+            delete savedDeals[key];
+            localStorage.setItem('elite_crm_deals', JSON.stringify(savedDeals));
+            updateSavedDealsDropdown();
+            alert("🗑️ تم الحذف بنجاح!");
+        }
+    }
+
+    function updateSavedDealsDropdown() {
+        let select = document.getElementById('savedDeals');
+        select.innerHTML = '<option value="">-- تحميل بيعة محفوظة --</option>';
+        let savedDeals = JSON.parse(localStorage.getItem('elite_crm_deals') || '{}');
+        Object.keys(savedDeals).forEach(key => {
+            let opt = document.createElement('option');
+            opt.value = key;
+            opt.innerText = key;
+            select.appendChild(opt);
+        });
+    }
+
+    // --- Sales Boost Logic ---
+    function suggestIncomePlan() {
+        let income = parseFloat(document.getElementById('clientIncome').value) || 0;
+        let suggestionBox = document.getElementById('incomeSuggestion');
+        if(income > 0) {
+            let safeInst = income * 0.30; 
+            suggestionBox.innerHTML = `💡 القسط الشهري الآمن والمريح (30% من الدخل): <strong>${Math.round(safeInst).toLocaleString('en-US')} جنيه</strong>`;
+            suggestionBox.style.display = 'block';
+        } else {
+            suggestionBox.style.display = 'none';
+        }
+    }
+
+    function generateAutoScenarios() {
+        if(!window.currentTotalBeforeCash || window.currentTotalMonths <= 0) {
+            alert("برجاء التأكد من إدخال سعر الوحدة وفترة التقسيط أولاً.");
+            return;
+        }
+        let total = window.currentTotalBeforeCash;
+        let months = window.currentTotalMonths;
+        
+        let freq = parseInt(document.getElementById('frequency').value) || 1;
+        let freqText = document.getElementById('frequency').options[document.getElementById('frequency').selectedIndex].text;
+        let totalInst = months / freq;
+        
+        let dp1 = total * 0.20;
+        let inst1 = (total - dp1) / totalInst;
+        
+        let dp2 = total * 0.40;
+        let inst2 = (total - dp2) / totalInst;
+        
+        let html = `
+            <h4 style="color: #1565c0; margin-top: 0; border-bottom: 1px solid #ccc; padding-bottom: 5px;">✨ سيناريوهات مقترحة تلقائياً للعميل</h4>
+            <div style="display: flex; gap: 10px; margin-bottom: 5px;">
+                <div style="flex: 1; background: #e3f2fd; padding: 10px; border-radius: 8px; border: 1px solid #bbdefb;">
+                    <strong style="color: #0277bd; font-size: 14px;">السيناريو 1 (أقل مقدم 20%):</strong><br>
+                    مقدم: <strong>${Math.round(dp1).toLocaleString('en-US')}</strong><br>
+                    القسط ال${freqText}: <strong>${Math.round(inst1).toLocaleString('en-US')}</strong>
+                </div>
+                <div style="flex: 1; background: #e8f5e9; padding: 10px; border-radius: 8px; border: 1px solid #c8e6c9;">
+                    <strong style="color: #2e7d32; font-size: 14px;">السيناريو 2 (أقل قسط بمقدم 40%):</strong><br>
+                    مقدم: <strong>${Math.round(dp2).toLocaleString('en-US')}</strong><br>
+                    القسط ال${freqText}: <strong>${Math.round(inst2).toLocaleString('en-US')}</strong>
+                </div>
+            </div>
+            <div style="font-size: 12px; color: #777;">* ملاحظة: هذه الحسبة مبدئية ولا تتضمن الدفعات الإضافية أو المخصصة.</div>
+        `;
+        document.getElementById('boostResultsBox').innerHTML = html;
+        document.getElementById('boostResultsBox').style.display = 'block';
+    }
+
+    function comparePlans() { 
+        if(!window.currentTotalBeforeCash || window.currentTotalMonths <= 0) {
+            alert("برجاء إدخال بيانات الوحدة أولاً.");
+            return;
+        }
+        let total = window.currentTotalBeforeCash;
+        let months = window.currentTotalMonths;
+        let pctA = parseFloat(document.getElementById('planA_dp').value) || 0;
+        let pctB = parseFloat(document.getElementById('planB_dp').value) || 0;
+        
+        let freq = parseInt(document.getElementById('frequency').value) || 1;
+        let freqText = document.getElementById('frequency').options[document.getElementById('frequency').selectedIndex].text;
+        let totalInst = months / freq;
+
+        let dpA = total * (pctA/100);
+        let instA = (total - dpA) / totalInst;
+        
+        let dpB = total * (pctB/100);
+        let instB = (total - dpB) / totalInst;
+        
+        let html = `
+            <h4 style="color: #1565c0; margin-top: 0; border-bottom: 1px solid #ccc; padding-bottom: 5px;">⚖️ مقارنة الخطتين بصرياً للعميل</h4>
+            <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 14px; margin-top: 10px;">
+                <tr style="background: #1a237e; color: white;">
+                    <th style="padding: 8px; border: 1px solid #ccc;">البيان</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">خيار A (${pctA}%)</th>
+                    <th style="padding: 8px; border: 1px solid #ccc;">خيار B (${pctB}%)</th>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #ccc; font-weight: bold; background:#f5f5f5;">المقدم المطلوب</td>
+                    <td style="padding: 8px; border: 1px solid #ccc; color: #d32f2f; font-weight: bold;">${Math.round(dpA).toLocaleString('en-US')}</td>
+                    <td style="padding: 8px; border: 1px solid #ccc; color: #2e7d32; font-weight: bold;">${Math.round(dpB).toLocaleString('en-US')}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #ccc; font-weight: bold; background:#f5f5f5;">القسط ال${freqText}</td>
+                    <td style="padding: 8px; border: 1px solid #ccc; font-weight: bold;">${Math.round(instA).toLocaleString('en-US')}</td>
+                    <td style="padding: 8px; border: 1px solid #ccc; font-weight: bold;">${Math.round(instB).toLocaleString('en-US')}</td>
+                </tr>
+            </table>
+        `;
+        document.getElementById('boostResultsBox').innerHTML = html;
+        document.getElementById('boostResultsBox').style.display = 'block';
+    }
+
+    // --- Main Calculation Engine ---
+    function calculatePlan() {
+        let area = parseFloat(document.getElementById('area').value) || 0;
+        let meterPrice = parseFloat(document.getElementById('meterPrice').value) || 0;
+        if (area > 0 && meterPrice > 0) document.getElementById('basePrice').value = area * meterPrice;
+
+        let basePrice = parseFloat(document.getElementById('basePrice').value) || 0;
+        let garageStorage = parseFloat(document.getElementById('garageStorage').value) || 0;
+        let discount = parseFloat(document.getElementById('discount').value) || 0;
+        
+        let maintType = document.getElementById('maintenanceType').value;
+        let maintVal = parseFloat(document.getElementById('maintenanceValue').value) || 0;
+        let maintenance = (maintType === 'percent') ? basePrice * (maintVal / 100) : maintVal;
+
+        let finalTotalPriceBeforeCash = (basePrice + garageStorage + maintenance) - discount;
+        
+        let clientName = document.getElementById('clientName').value.trim() || "عميلنا العزيز";
+        let projectName = document.getElementById('projectName').value.trim() || "---";
+        let unitCode = document.getElementById('unitCode').value.trim() || "---";
+        let salesName = document.getElementById('salesName').value.trim() || "إدارة المبيعات";
+        let floorLvl = document.getElementById('floorLevel').value;
+        let floorExtraVal = parseFloat(document.getElementById('floorExtraValue').value) || 0;
+        let unitFeatures = document.getElementById('unitFeatures').value.trim();
+
+        document.getElementById('pClient').innerText = clientName;
+        document.getElementById('pProject').innerText = projectName;
+        document.getElementById('pUnit').innerText = unitCode;
+        document.getElementById('pArea').innerText = area || "---";
+        document.getElementById('pFloor').innerText = floorLvl;
+        
+        if(floorExtraVal > 0) {
+            document.getElementById('pExtraSpaceRow').style.display = 'flex';
+            document.getElementById('pExtraSpaceLabel').innerText = floorLvl === 'أرضي' ? 'مساحة الحديقة:' : 'مساحة التراس:';
+            document.getElementById('pExtraSpaceValue').innerText = floorExtraVal;
+        } else { document.getElementById('pExtraSpaceRow').style.display = 'none'; }
+        
+        if(unitFeatures) {
+            document.getElementById('pFeaturesRow').style.display = 'block';
+            document.getElementById('pFeatures').innerText = unitFeatures;
+        } else { document.getElementById('pFeaturesRow').style.display = 'none'; }
+        
+        document.getElementById('pSalesName').innerText = salesName;
+
+        if (currentPurchaseMode === 'cash') {
+            let cashDiscType = document.getElementById('cashDiscountType').value;
+            let cashDiscVal = parseFloat(document.getElementById('cashDiscountValue').value) || 0;
+            let actualCashDiscount = (cashDiscType === 'percent') ? finalTotalPriceBeforeCash * (cashDiscVal / 100) : (cashDiscType === 'fixed') ? cashDiscVal : area * cashDiscVal;
+            let finalCashPrice = finalTotalPriceBeforeCash - actualCashDiscount;
+
+            document.getElementById('resCashTotalBefore').innerText = finalTotalPriceBeforeCash.toLocaleString('en-US');
+            document.getElementById('resCashSaved').innerText = Math.round(actualCashDiscount).toLocaleString('en-US');
+            document.getElementById('resCashFinalPrice').innerText = Math.round(finalCashPrice).toLocaleString('en-US');
+
+            document.getElementById('printInstallmentSection').style.display = 'none';
+            document.getElementById('printCashSection').style.display = 'block';
+            document.getElementById('pCashBefore').innerText = finalTotalPriceBeforeCash.toLocaleString('en-US') + " جنيه";
+            document.getElementById('pCashDiscount').innerText = Math.round(actualCashDiscount).toLocaleString('en-US') + " جنيه";
+            document.getElementById('pCashFinal').innerText = Math.round(finalCashPrice).toLocaleString('en-US') + " جنيه";
+
+            textMessageReady = `مرحباً بك ${clientName}\nوحدتك في: ${projectName} (كود: ${unitCode})\n\nإليك عرض الكاش 💰:\nالإجمالي قبل الخصم: ~${finalTotalPriceBeforeCash.toLocaleString('en-US')}~\nالخصم: *${Math.round(actualCashDiscount).toLocaleString('en-US')}* 🎁\nالمطلوب سداده: *${Math.round(finalCashPrice).toLocaleString('en-US')}* جنيه\n\nمع تحيات: ${salesName}`;
+            return; 
+        }
+
+        let dpType = document.getElementById('dpType').value;
+        let dpValue = parseFloat(document.getElementById('dpValue').value) || 0;
+        let periodType = document.getElementById('periodType').value;
+        let periodVal = parseFloat(document.getElementById('periodValue').value) || 0;
+        let months = periodType === 'years' ? periodVal * 12 : periodVal;
+        
+        window.currentTotalBeforeCash = finalTotalPriceBeforeCash;
+        window.currentTotalMonths = months;
+
+        if(basePrice === 0 || months === 0) return;
+
+        let downPayment = (dpType === 'percent') ? finalTotalPriceBeforeCash * (dpValue / 100) : dpValue;
+        
+        let customPayments = [];
+        let totalCustom = 0;
+        for(let i=1; i<=4; i++) {
+            let name = document.getElementById('custPay'+i+'Name').value.trim() || `دفعة خاصة ${i}`;
+            let val = parseFloat(document.getElementById('custPay'+i+'Val').value) || 0;
+            let dateVal = document.getElementById('custPay'+i+'Date').value || new Date().toISOString().split('T')[0];
+            
+            if(val > 0) {
+                customPayments.push({name: name, val: val, date: dateVal});
+                totalCustom += val;
+            }
+        }
+        
+        let remainingForRegular = finalTotalPriceBeforeCash - downPayment - totalCustom;
+
+        let frequency = parseInt(document.getElementById('frequency').value) || 1;
+        let extraPayFreq = parseInt(document.getElementById('extraPayFreq').value) || 12;
+        let totalInstallments = months / frequency;
+        let totalExtraPaymentsCount = (months >= extraPayFreq) ? Math.floor(months / extraPayFreq) : 0;
+        
+        let extraPayValue = 0, installmentValue = 0;
+        let calcMode = document.getElementById('calcMode').value;
+
+        if (calcMode === 'normal') {
+            extraPayValue = parseFloat(document.getElementById('extraPayValue').value) || 0;
+            installmentValue = (remainingForRegular - (extraPayValue * totalExtraPaymentsCount)) / totalInstallments;
+        } else {
+            let targetInst = parseFloat(document.getElementById('targetInstallment').value) || 0;
+            if (targetInst > 0 && totalExtraPaymentsCount > 0) {
+                installmentValue = targetInst;
+                let reqExtra = remainingForRegular - (targetInst * totalInstallments);
+                extraPayValue = reqExtra > 0 ? reqExtra / totalExtraPaymentsCount : 0;
+                if(reqExtra <= 0) installmentValue = remainingForRegular / totalInstallments;
+            } else installmentValue = remainingForRegular / totalInstallments;
+        }
+
+        document.getElementById('resTotal').innerText = finalTotalPriceBeforeCash.toLocaleString('en-US');
+        let freqText = document.getElementById('frequency').options[document.getElementById('frequency').selectedIndex].text;
+        
+        let summaryHTML = "";
+        let pdfSummaryHTML = "";
+        scheduleDataFull = []; 
+        let today = new Date();
+
+        scheduleDataFull.push({ date: today, desc: "مقدم الحجز والتعاقد", amount: downPayment, type: "dp" });
+        summaryHTML += `<div class="summary-item"><span class="sum-title">✔️ مقدم التعاقد:</span><span class="sum-desc"><span class="sum-highlight">${Math.round(downPayment).toLocaleString('en-US')}</span> جنيه مصري</span></div>`;
+        pdfSummaryHTML += `<div class="print-summary-item"><div class="print-summary-title">✔️ دفعة مقدم التعاقد:</div><div>المبلغ: <strong>${Math.round(downPayment).toLocaleString('en-US')} جنيه</strong> (يُدفع عند التعاقد)</div></div>`;
+
+        customPayments.forEach(p => {
+            scheduleDataFull.push({ date: new Date(p.date), desc: p.name, amount: p.val, type: "extra" });
+            summaryHTML += `<div class="summary-item"><span class="sum-title">🎯 ${p.name}:</span><span class="sum-desc"><span class="sum-highlight">${Math.round(p.val).toLocaleString('en-US')}</span> جنيه (تُستحق في ${formatDate(new Date(p.date))})</span></div>`;
+            pdfSummaryHTML += `<div class="print-summary-item"><div class="print-summary-title">🎯 ${p.name}:</div><div>المبلغ: <strong>${Math.round(p.val).toLocaleString('en-US')} جنيه</strong> (تاريخ الاستحقاق: ${formatDate(new Date(p.date))})</div></div>`;
+        });
+
+        let instStartStr = document.getElementById('instStartDate').value || today.toISOString().split('T')[0];
+        for(let i=0; i<totalInstallments; i++) {
+            let d = addMonthsToDate(instStartStr, i * frequency);
+            scheduleDataFull.push({ date: d, desc: `قسط ${freqText}`, amount: installmentValue, type: "inst" });
+        }
+        summaryHTML += `<div class="summary-item"><span class="sum-title">🔄 الأقساط ال${freqText}:</span><span class="sum-desc"><span class="sum-highlight">${Math.round(installmentValue).toLocaleString('en-US')}</span> جنيه لمده ${totalInstallments} أقساط (تبدأ من ${formatDate(new Date(instStartStr))})</span></div>`;
+        pdfSummaryHTML += `<div class="print-summary-item"><div class="print-summary-title">🔄 الأقساط ال${freqText} المنتظمة:</div><div>المبلغ: <strong>${Math.round(installmentValue).toLocaleString('en-US')} جنيه</strong> للقسط الواحد. بإجمالي (${totalInstallments} قسط).<br>تاريخ استحقاق أول قسط: ${formatDate(new Date(instStartStr))}</div></div>`;
+
+        if(extraPayValue > 0) {
+            let extraFreqText = document.getElementById('extraPayFreq').options[document.getElementById('extraPayFreq').selectedIndex].text;
+            let eDate = document.getElementById('extraStartDate').value || today.toISOString().split('T')[0];
+            for(let i=0; i<totalExtraPaymentsCount; i++) {
+                let dt = addMonthsToDate(eDate, i * extraPayFreq);
+                scheduleDataFull.push({ date: dt, desc: `دفعة دورية (${extraFreqText})`, amount: extraPayValue, type: "extra" });
+            }
+            summaryHTML += `<div class="summary-item"><span class="sum-title">📅 الدفعات ال${extraFreqText}:</span><span class="sum-desc"><span class="sum-highlight">${Math.round(extraPayValue).toLocaleString('en-US')}</span> جنيه لمده ${totalExtraPaymentsCount} دفعات (تبدأ من ${formatDate(new Date(eDate))})</span></div>`;
+            pdfSummaryHTML += `<div class="print-summary-item"><div class="print-summary-title">📅 الدفعات ال${extraFreqText} المنتظمة:</div><div>المبلغ: <strong>${Math.round(extraPayValue).toLocaleString('en-US')} جنيه</strong> لكل دفعة. بإجمالي (${totalExtraPaymentsCount} دفعات).<br>تاريخ استحقاق أول دفعة: ${formatDate(new Date(eDate))}</div></div>`;
+        }
+
+        scheduleDataFull.sort((a, b) => a.date - b.date);
+        
+        let tbody = document.getElementById('scheduleBody');
+        tbody.innerHTML = "";
+        scheduleDataFull.forEach(row => {
+            let tr = document.createElement('tr');
+            tr.innerHTML = `<td>${formatDate(row.date)}</td><td class="${row.type === 'extra' ? 'pay-type-extra' : ''}">${row.desc}</td><td>${Math.round(row.amount).toLocaleString('en-US')}</td>`;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('summaryScheduleBox').innerHTML = summaryHTML;
+        document.getElementById('pSummaryContainer').innerHTML = pdfSummaryHTML;
+
+        let totalYearsCount = Math.ceil(months / 12);
+        if (totalYearsCount === 0) totalYearsCount = 1;
+        let yearlyTotals = new Array(totalYearsCount).fill(0);
+        let contractYear = today.getFullYear();
+        let contractMonth = today.getMonth();
+
+        scheduleDataFull.forEach(item => {
+            let itemDate = new Date(item.date);
+            let monthDiff = (itemDate.getFullYear() - contractYear) * 12 + (itemDate.getMonth() - contractMonth);
+            if (monthDiff < 0) monthDiff = 0; 
+            let yearIndex = Math.floor(monthDiff / 12);
+            if (yearIndex >= totalYearsCount) yearIndex = totalYearsCount - 1; 
+            yearlyTotals[yearIndex] += item.amount;
+        });
+
+        let yearlyCardsHTML = "";
+        let cumulativePaid = 0;
+        for(let i = 0; i < totalYearsCount; i++) {
+            cumulativePaid += yearlyTotals[i];
+            let yearPercent = (yearlyTotals[i] / finalTotalPriceBeforeCash) * 100;
+            let cumulativePercent = (cumulativePaid / finalTotalPriceBeforeCash) * 100;
+            if (yearlyTotals[i] > 0) {
+                yearlyCardsHTML += `
+                <div class="year-card">
+                    <div class="year-card-title">السنة ${i+1}</div>
+                    <div class="year-card-percent">${yearPercent.toFixed(1)}%</div>
+                    <div class="year-card-cum">تراكمي: ${cumulativePercent.toFixed(1)}%</div>
+                </div>`;
+            }
+        }
+        document.getElementById('yearlyCards').innerHTML = yearlyCardsHTML;
+        document.getElementById('cashflowBox').style.display = 'block';
+
+        let delivType = document.getElementById('deliveryType').value;
+        let delivVal = parseFloat(document.getElementById('deliveryValue').value) || 0;
+        let deliveryDate = new Date();
+        
+        if (delivType === 'years') deliveryDate.setFullYear(deliveryDate.getFullYear() + delivVal);
+        else if (delivType === 'months') deliveryDate.setMonth(deliveryDate.getMonth() + delivVal);
+        
+        let paidByDelivery = 0;
+        scheduleDataFull.forEach(item => {
+            if (new Date(item.date) <= deliveryDate) paidByDelivery += item.amount;
+        });
+
+        let appRate = 0; // fallback if appreciationRate input was removed
+        let delivYearsNum = (delivType === 'years') ? delivVal : (delivType === 'months') ? (delivVal/12) : 0;
+
+        // --- إضافة وتحديث صندوق معلومات النسبة المئوية للمُسدد حتى الاستلام بالـ Cash Flow ---
+        let deliveryCashflowInfo = document.getElementById('deliveryCashflowInfo');
+
+        if (delivType === 'immediate') {
+            document.getElementById('deliveryBox').style.display = "block";
+            let dpPercentStr = ((downPayment / finalTotalPriceBeforeCash) * 100).toFixed(1) + "%";
+            document.getElementById('deliveryTextMsg').innerHTML = `🔑 استلام فوري! هتدفع المقدم (<span style="color: #d81b60; font-size: 24px;">${dpPercentStr}</span>) وتستلم وحدتك فوراً ⚡`;
+            document.getElementById('roiBox').style.display = "none";
+            
+            deliveryCashflowInfo.innerHTML = `🎯 إجمالي المُسدد حتى موعد الاستلام (فوري): <span class="highlight-pct">${dpPercentStr}</span> <span class="highlight-amt">(مبلغ ${Math.round(downPayment).toLocaleString('en-US')} جنيه)</span>`;
+            deliveryCashflowInfo.style.display = 'block';
+            
+        } else if (delivVal > 0) {
+            document.getElementById('deliveryBox').style.display = "block";
+            let deliveryPercent = (paidByDelivery / finalTotalPriceBeforeCash) * 100;
+            if (deliveryPercent > 100) deliveryPercent = 100;
+            let timeTxt = delivType === 'years' ? `${delivVal} سنوات` : `${delivVal} شهور`;
+            document.getElementById('deliveryTextMsg').innerHTML = `🔑 عند الاستلام (بعد ${timeTxt}) هتكون سددت <span style="font-size: 26px; font-weight: 900; color: #d81b60;">${deliveryPercent.toFixed(1)}%</span> من الإجمالي`;
+
+            deliveryCashflowInfo.innerHTML = `🎯 إجمالي المُسدد حتى موعد الاستلام: <span class="highlight-pct">${deliveryPercent.toFixed(1)}%</span> <span class="highlight-amt">(مبلغ ${Math.round(paidByDelivery).toLocaleString('en-US')} جنيه)</span>`;
+            deliveryCashflowInfo.style.display = 'block';
+
+            if(appRate > 0) {
+                let futureValue = finalTotalPriceBeforeCash * Math.pow(1 + (appRate/100), delivYearsNum);
+                let profit = futureValue - paidByDelivery; 
+                let roiPerc = (profit / paidByDelivery) * 100;
+                
+                document.getElementById('roiBox').style.display = "block";
+                document.getElementById('roiFutureValue').innerText = Math.round(futureValue).toLocaleString('en-US');
+                document.getElementById('roiProfit').innerText = Math.round(profit).toLocaleString('en-US');
+                document.getElementById('roiPercentage').innerText = Math.round(roiPerc) + "%";
+            } else {
+                document.getElementById('roiBox').style.display = "none";
+            }
+        } else {
+            document.getElementById('deliveryBox').style.display = "none";
+            document.getElementById('roiBox').style.display = "none";
+            deliveryCashflowInfo.style.display = 'none';
+        }
+
+        document.getElementById('printCashSection').style.display = 'none';
+        document.getElementById('printInstallmentSection').style.display = 'block';
+        document.getElementById('pTotal').innerText = finalTotalPriceBeforeCash.toLocaleString('en-US') + " جنيه";
+
+        let periodTxt = periodType === 'years' ? `${periodVal} سنوات` : `${periodVal} شهور`;
+        textMessageReady = `مرحباً بك ${clientName}\nإليك عرض السعر لوحدتك في ${projectName}:\n\n- الإجمالي: *${finalTotalPriceBeforeCash.toLocaleString('en-US')}* جنيه\n- المقدم: *${Math.round(downPayment).toLocaleString('en-US')}* جنيه\n- القسط: *${Math.round(installmentValue).toLocaleString('en-US')}* (${freqText} لمدة ${periodTxt})\n\nيسعدني التواصل معك لإتمام الإجراءات.\nمع تحيات: ${salesName}`;
+    }
+
+    function generatePDF() {
+  if (window.electronAPI && window.electronAPI.print) {
+    window.electronAPI.print();
+  } else {
+    window.print();
+  }
+}
+    function sendToWhatsApp() { if(!textMessageReady) return; window.open(`https://wa.me/?text=${encodeURIComponent(textMessageReady)}`, '_blank'); }
+    
+    // دالة النسخ المحدثة لتعمل بشكل آمن على جميع الأنظمة
+    function copyToClipboard() { 
+        if(!textMessageReady) return; 
+        const textarea = document.createElement('textarea');
+        textarea.value = textMessageReady;
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            document.getElementById('copyBtn').innerText = "✓ تم النسخ";
+            setTimeout(() => { document.getElementById('copyBtn').innerText = "📋 نسخ"; }, 2000);
+        } catch (err) {
+            alert("حدث خطأ أثناء النسخ");
+        }
+        document.body.removeChild(textarea);
+    }
+</script>
+</body>
+</html>
